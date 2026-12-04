@@ -1,0 +1,363 @@
+---
+// The gallery. Every section in src/sections.ts, rendered with its example props, under
+// whichever theme (core.css + tokens.css) and fonts are picked in the toolbar.
+// Nothing here ships to a client site; only the components and their `needs` get copied.
+import '../styles/global.css';
+import { sections } from '../sections';
+
+// Themes are folders in public/themes, each with core.css, tokens.css and theme.json.
+const themeFiles = import.meta.glob<{ default: { label: string; heading: string; body: string } }>(
+  '../../public/themes/*/theme.json',
+  { eager: true },
+);
+const themes = Object.entries(themeFiles)
+  .map(([path, mod]) => ({ id: path.split('/').at(-2)!, ...mod.default }))
+  .sort((a, b) => (a.id === 'neutral' ? -1 : b.id === 'neutral' ? 1 : a.label.localeCompare(b.label)));
+
+const fontList = [
+  'Archivo', 'Barlow', 'Bitter', 'Cormorant Garamond', 'DM Sans', 'DM Serif Display', 'Figtree',
+  'Fraunces', 'Inter', 'Josefin Sans', 'Karla', 'Lato', 'Libre Baskerville', 'Lora', 'Manrope',
+  'Merriweather', 'Montserrat', 'Mulish', 'Nunito Sans', 'Open Sans', 'Oswald', 'Outfit',
+  'Playfair Display', 'Plus Jakarta Sans', 'Poppins', 'Public Sans', 'Raleway', 'Roboto',
+  'Roboto Slab', 'Rubik', 'Source Sans 3', 'Space Grotesk', 'Syne', 'Work Sans',
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Bitwolf sections</title>
+    <!-- The theme. tokens.css @imports core.css from the same folder. -->
+    <link id="theme-css" rel="stylesheet" href={`/themes/${themes[0].id}/tokens.css`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script is:inline define:vars={{ themes }}>
+      // Set the saved theme before first paint so the page doesn't flash the neutral one.
+      window.__themes = themes;
+      try {
+        const saved = localStorage.getItem('gx-theme');
+        if (saved && themes.some((t) => t.id === saved)) {
+          document.getElementById('theme-css').href = `/themes/${saved}/tokens.css`;
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div class="gx-bar" id="gx-bar">
+      <div class="gx-row">
+        <strong class="gx-brand">Bitwolf sections <span>{sections.length}</span></strong>
+
+        <label class="gx-field">
+          <span>Theme</span>
+          <select id="gx-theme">
+            {themes.map((t) => <option value={t.id}>{t.label}</option>)}
+            <option value="__dropped" hidden>Dropped file</option>
+          </select>
+        </label>
+
+        <label class="gx-field">
+          <span>Headings</span>
+          <input id="gx-heading" list="gx-fonts" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="gx-field">
+          <span>Body</span>
+          <input id="gx-body" list="gx-fonts" autocomplete="off" spellcheck="false" />
+        </label>
+        <datalist id="gx-fonts">{fontList.map((f) => <option value={f} />)}</datalist>
+
+        <label class="gx-field">
+          <span>Saved pairs</span>
+          <select id="gx-pairs"><option value="">Pick a pair</option></select>
+        </label>
+
+        <div class="gx-buttons">
+          <button type="button" id="gx-save-pair">Save pair</button>
+          <button type="button" id="gx-use">Use these</button>
+          <button type="button" id="gx-reset">Reset</button>
+        </div>
+      </div>
+      <p class="gx-hint" id="gx-status">Drop a <code>core.css</code> or <code>tokens.css</code> anywhere on the page to restyle it.</p>
+      <div class="gx-output" id="gx-output" hidden>
+        <pre id="gx-output-text"></pre>
+        <button type="button" id="gx-copy">Copy</button>
+      </div>
+    </div>
+
+    <nav class="gx-index" aria-label="Sections">
+      {sections.map((s) => <a href={`#${s.name}`}>{s.name}</a>)}
+    </nav>
+
+    <main>
+      {sections.map((s) => (
+        <article class="gx-section" id={s.name}>
+          <header class="gx-meta">
+            <div>
+              <h2>{s.name}{s.stitch && <span>Code Stitch #{s.stitch}</span>}</h2>
+              <p>{s.title}{s.notes && <> · {s.notes}</>}</p>
+            </div>
+            <code class="gx-cmd" data-copy={`npm run copy -- ${s.name} ../client-site`}>npm run copy -- {s.name} ../client-site</code>
+          </header>
+          {s.examples.map((ex) => (
+            <div class="gx-example">
+              <p class="gx-label">{ex.label}</p>
+              <s.component {...ex.props} />
+            </div>
+          ))}
+        </article>
+      ))}
+    </main>
+
+    <div class="gx-drop" id="gx-drop" hidden><p>Drop core.css or tokens.css</p></div>
+
+    <script>
+      type Theme = { id: string; label: string; heading: string; body: string };
+      const themes: Theme[] = (window as any).__themes;
+      const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+      const themeLink = $<HTMLLinkElement>('theme-css');
+      const themeSel = $<HTMLSelectElement>('gx-theme');
+      const headIn = $<HTMLInputElement>('gx-heading');
+      const bodyIn = $<HTMLInputElement>('gx-body');
+      const pairSel = $<HTMLSelectElement>('gx-pairs');
+      const status = $('gx-status');
+      const out = $('gx-output');
+      const outText = $('gx-output-text');
+      const root = document.documentElement;
+
+      const store = {
+        get<T>(key: string, fallback: T): T {
+          try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; }
+        },
+        set(key: string, value: unknown) {
+          try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+        },
+        del(key: string) { try { localStorage.removeItem(key); } catch {} },
+      };
+      const say = (msg: string) => (status.innerHTML = msg);
+
+      // ---------- fonts ----------
+      // Load a Google font on demand. Ask for a weight range first; if the family isn't variable
+      // Google returns 400, so fall back to the plain family.
+      const loaded = new Set<string>();
+      function loadFont(family: string) {
+        family = family.trim();
+        if (!family || loaded.has(family)) return;
+        loaded.add(family);
+        const enc = family.replace(/ /g, '+');
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = `https://fonts.googleapis.com/css2?family=${enc}:ital,wght@0,300..900;1,300..900&display=swap`;
+        link.onerror = () => {
+          link.href = `https://fonts.googleapis.com/css2?family=${enc}:wght@400;700&display=swap`;
+          link.onerror = () => {
+            link.href = `https://fonts.googleapis.com/css2?family=${enc}&display=swap`;
+            link.onerror = () => say(`Couldn't load <b>${family}</b> from Google Fonts. Check the spelling.`);
+          };
+        };
+        document.head.append(link);
+      }
+      const stack = (f: string, serif: boolean) => `'${f}', ${serif ? 'Georgia, serif' : 'system-ui, sans-serif'}`;
+      const isSerif = (f: string) => /serif|garamond|baskerville|lora|merriweather|fraunces|bitter|playfair|slab/i.test(f) && !/sans/i.test(f);
+      function applyFonts(heading: string, body: string, save = true) {
+        headIn.value = heading;
+        bodyIn.value = body;
+        if (heading) { loadFont(heading); root.style.setProperty('--font-heading', stack(heading, isSerif(heading))); }
+        else root.style.removeProperty('--font-heading');
+        if (body) { loadFont(body); root.style.setProperty('--font-body', stack(body, isSerif(body))); }
+        else root.style.removeProperty('--font-body');
+        if (save) store.set('gx-fonts', { heading, body });
+      }
+
+      // ---------- themes ----------
+      const dropped = document.createElement('style');
+      dropped.id = 'gx-dropped';
+      function setTheme(id: string, withFonts: boolean) {
+        const t = themes.find((x) => x.id === id) ?? themes[0];
+        themeLink.disabled = false;
+        themeLink.href = `/themes/${t.id}/tokens.css`;
+        dropped.textContent = '';
+        themeSel.value = t.id;
+        store.set('gx-theme', t.id);
+        store.del('gx-dropped');
+        if (withFonts) applyFonts(t.heading, t.body);
+      }
+      themeSel.addEventListener('change', () => setTheme(themeSel.value, true));
+
+      // ---------- drag and drop ----------
+      // A dropped tokens.css layers over the current theme (it usually @imports core.css, which
+      // we can't follow, so the current theme's core.css stays underneath). A dropped core.css
+      // replaces the colours and scales and keeps the current tokens.css on top.
+      const drop = $('gx-drop');
+      let depth = 0;
+      addEventListener('dragenter', (e) => { if (e.dataTransfer?.types.includes('Files')) { depth++; drop.hidden = false; } });
+      addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; drop.hidden = true; } });
+      addEventListener('dragover', (e) => e.preventDefault());
+      addEventListener('drop', async (e) => {
+        e.preventDefault();
+        depth = 0;
+        drop.hidden = true;
+        const files = [...(e.dataTransfer?.files ?? [])].filter((f) => f.name.endsWith('.css'));
+        if (!files.length) return say('That wasn’t a .css file.');
+        const parts: string[] = [];
+        for (const f of files) parts.push(`/* ${f.name} */\n` + (await f.text()).replace(/@import[^;]+;/g, ''));
+        applyDropped(parts.join('\n'), files.map((f) => f.name).join(' + '));
+      });
+      function applyDropped(css: string, name: string) {
+        if (!dropped.isConnected) document.head.append(dropped);
+        dropped.textContent = css;
+        themeSel.value = '__dropped';
+        store.set('gx-dropped', { css, name });
+        say(`Showing <b>${name}</b> on top of the last theme. Pick a theme to go back.`);
+      }
+
+      // ---------- saved pairs ----------
+      type Pair = { heading: string; body: string };
+      const pairs = (): Pair[] => store.get('gx-pairs', []);
+      function renderPairs() {
+        pairSel.length = 1;
+        const all: Pair[] = [...themes.map((t) => ({ heading: t.heading, body: t.body })), ...pairs()];
+        const seen = new Set<string>();
+        for (const p of all) {
+          const key = `${p.heading}|${p.body}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          pairSel.add(new Option(p.heading === p.body ? p.heading : `${p.heading} / ${p.body}`, key));
+        }
+      }
+      pairSel.addEventListener('change', () => {
+        if (!pairSel.value) return;
+        const [h, b] = pairSel.value.split('|');
+        applyFonts(h, b);
+        pairSel.value = '';
+      });
+      $('gx-save-pair').addEventListener('click', () => {
+        const p = { heading: headIn.value.trim(), body: bodyIn.value.trim() };
+        if (!p.heading || !p.body) return say('Fill in both fonts first.');
+        store.set('gx-pairs', [...pairs().filter((x) => x.heading !== p.heading || x.body !== p.body), p]);
+        renderPairs();
+        say(`Saved <b>${p.heading} / ${p.body}</b>.`);
+      });
+      for (const input of [headIn, bodyIn]) {
+        input.addEventListener('change', () => applyFonts(headIn.value.trim(), bodyIn.value.trim()));
+      }
+
+      // ---------- "use these" ----------
+      const varName = (f: string) => `--font-${f.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+      $('gx-use').addEventListener('click', () => {
+        const h = headIn.value.trim(), b = bodyIn.value.trim();
+        if (!h || !b) return say('Fill in both fonts first.');
+        const cmds = h === b ? [`npm run font -- "${h}"`] : [`npm run font -- "${h}"`, `npm run font -- "${b}"`];
+        outText.textContent = [
+          '# in the client site',
+          ...cmds,
+          '',
+          '/* src/styles/tokens.css */',
+          `--font-heading: var(${varName(h)}), ${isSerif(h) ? 'Georgia, serif' : 'system-ui, sans-serif'};`,
+          `--font-body: var(${varName(b)}), ${isSerif(b) ? 'Georgia, serif' : 'system-ui, sans-serif'};`,
+        ].join('\n');
+        out.hidden = false;
+      });
+      $('gx-copy').addEventListener('click', () => copy(outText.textContent ?? '', $('gx-copy')));
+
+      // ---------- copy helpers ----------
+      async function copy(text: string, el: HTMLElement) {
+        try { await navigator.clipboard.writeText(text); } catch { return; }
+        el.classList.add('is-copied');
+        setTimeout(() => el.classList.remove('is-copied'), 1200);
+      }
+      document.querySelectorAll<HTMLElement>('[data-copy]').forEach((el) => el.addEventListener('click', () => copy(el.dataset.copy!, el)));
+
+      $('gx-reset').addEventListener('click', () => {
+        store.del('gx-fonts');
+        out.hidden = true;
+        setTheme(themes[0].id, true);
+        say('Back to the neutral starter theme.');
+      });
+
+      // ---------- start ----------
+      renderPairs();
+      const savedDrop = store.get<{ css: string; name: string } | null>('gx-dropped', null);
+      const savedTheme = store.get<string>('gx-theme', themes[0].id);
+      const savedFonts = store.get<Pair | null>('gx-fonts', null);
+      setTheme(savedTheme, !savedFonts);
+      if (savedFonts) applyFonts(savedFonts.heading, savedFonts.body, false);
+      if (savedDrop) applyDropped(savedDrop.css, savedDrop.name);
+    </script>
+
+    <style is:global>
+      /* Gallery chrome. Fixed values on purpose, so the toolbar doesn't change with the theme. */
+      .gx-bar, .gx-index, .gx-meta, .gx-label, .gx-drop {
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 14px;
+        line-height: 1.4;
+        color: #1c1c1c;
+      }
+      .gx-bar {
+        position: sticky; top: 0; z-index: 100;
+        background: #f6f6f4; border-bottom: 1px solid #d9d9d6;
+        padding: 10px 16px;
+      }
+      .gx-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; }
+      .gx-brand { font-size: 15px; margin-right: auto; align-self: center; }
+      .gx-brand span { font-weight: 500; color: #777; margin-left: 4px; }
+      .gx-field { display: grid; gap: 2px; }
+      .gx-field span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; }
+      .gx-bar select, .gx-bar input, .gx-bar button {
+        font: inherit; font-size: 14px; color: #1c1c1c;
+        height: 32px; padding: 0 8px;
+        border: 1px solid #c4c4c0; border-radius: 6px; background: #fff;
+      }
+      .gx-bar input { width: 170px; }
+      .gx-bar button { cursor: pointer; background: #fff; }
+      .gx-bar button:hover { background: #ececea; }
+      #gx-use { background: #1c1c1c; color: #fff; border-color: #1c1c1c; }
+      #gx-use:hover { background: #333; }
+      .gx-buttons { display: flex; gap: 6px; }
+      .gx-hint { margin: 6px 0 0; font-size: 12px; color: #666; }
+      .gx-hint code, .gx-cmd { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+      .gx-output { position: relative; margin-top: 8px; }
+      .gx-output pre {
+        margin: 0; padding: 10px 12px; overflow-x: auto;
+        background: #1c1c1c; color: #eaeae6; border-radius: 6px;
+        font: 12px/1.5 ui-monospace, Menlo, monospace;
+      }
+      #gx-copy { position: absolute; top: 6px; right: 6px; height: 26px; }
+      .is-copied { outline: 2px solid #2f9e44 !important; }
+      .is-copied::after { content: ' copied'; color: #2f9e44; }
+
+      .gx-index {
+        display: flex; flex-wrap: wrap; gap: 4px 14px;
+        padding: 8px 16px; background: #fff; border-bottom: 1px solid #e6e6e3;
+      }
+      .gx-index a { color: #444; }
+
+      .gx-section { border-bottom: 6px solid #e6e6e3; }
+      .gx-meta {
+        display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px;
+        padding: 14px 16px; background: #fff; border-bottom: 1px solid #e6e6e3;
+      }
+      .gx-meta h2 { all: unset; font-size: 16px; font-weight: 700; }
+      .gx-meta h2 span { font-weight: 500; color: #777; margin-left: 8px; font-size: 13px; }
+      .gx-meta p { margin: 2px 0 0; color: #666; max-width: 70ch; }
+      .gx-cmd { padding: 6px 8px; background: #f1f1ee; border-radius: 6px; cursor: copy; overflow-wrap: anywhere; }
+      .gx-label {
+        margin: 0; padding: 4px 16px; background: #fafaf8; border-bottom: 1px solid #eee;
+        font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #888;
+      }
+
+      .gx-drop {
+        position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+        background: rgb(20 20 20 / 0.6); color: #fff; font-size: 22px; pointer-events: none;
+      }
+      .gx-drop p { padding: 40px 60px; border: 3px dashed #fff; border-radius: 16px; }
+
+      @media (max-width: 640px) {
+        .gx-bar { position: static; }
+        .gx-field, .gx-bar input, .gx-bar select { width: 100%; }
+        .gx-brand { width: 100%; }
+      }
+    </style>
+  </body>
+</html>

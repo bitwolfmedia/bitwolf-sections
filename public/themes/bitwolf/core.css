@@ -1,0 +1,159 @@
+/* Core Framework variables: Bitwolf Media (navy, sky blue, gold). Example of a filled-in export. */
+
+:root {
+	/* Colors */
+	/* Brand */
+	--primary: hsla(209, 100%, 16%, 1);
+	--primary-d-1: hsla(212, 79%, 14%, 1);
+	--primary-d-2: hsla(215, 62%, 12%, 1);
+	--primary-d-3: hsla(218, 49%, 9%, 1);
+	--primary-d-4: hsla(219, 51%, 6%, 1);
+	--primary-l-1: hsla(218, 32%, 34%, 1);
+	--primary-l-2: hsla(221, 16%, 50%, 1);
+	--primary-l-3: hsla(222, 16%, 66%, 1);
+	--primary-l-4: hsla(223, 17%, 83%, 1);
+	--primary-5: hsla(209, 100%, 16%, 0.05);
+	--primary-10: hsla(209, 100%, 16%, 0.1);
+	--primary-20: hsla(209, 100%, 16%, 0.2);
+	--primary-30: hsla(209, 100%, 16%, 0.3);
+	--primary-40: hsla(209, 100%, 16%, 0.4);
+	--primary-50: hsla(209, 100%, 16%, 0.5);
+	--primary-60: hsla(209, 100%, 16%, 0.6);
+	--primary-70: hsla(209, 100%, 16%, 0.7);
+	--primary-80: hsla(209, 100%, 16%, 0.8);
+	--primary-90: hsla(209, 100%, 16%, 0.9);
+	--secondary: hsla(209, 100%, 74%, 1);
+	--secondary-d-1: hsla(209, 47%, 58%, 1);
+	--secondary-d-2: hsla(210, 32%, 43%, 1);
+	--secondary-d-3: hsla(210, 29%, 29%, 1);
+	--secondary-d-4: hsla(211, 24%, 15%, 1);
+	--secondary-l-1: hsla(210, 100%, 80%, 1);
+	--secondary-l-2: hsla(211, 100%, 85%, 1);
+	--secondary-l-3: hsla(212, 100%, 90%, 1);
+	--secondary-l-4: hsla(213, 100%, 95%, 1);
+	--secondary-5: hsla(209, 100%, 74%, 0.05);
+	--secondary-10: hsla(209, 100%, 74%, 0.1);
+	--secondary-20: hsla(209, 100%, 74%, 0.2);
+	--secondary-30: hsla(209, 100%, 74%, 0.3);
+	--secondary-40: hsla(209, 100%, 74%, 0.4);
+	--secondary-50: hsla(209, 100%, 74%, 0.5);
+	--secondary-60: hsla(209, 100%, 74%, 0.6);
+	--secondary-70: hsla(209, 100%, 74%, 0.7);
+	--secondary-80: hsla(209, 100%, 74%, 0.8);
+	--secondary-90: hsla(209, 100%, 74%, 0.9);
+	--tertiary: hsla(48, 100%, 50%, 1);
+	--tertiary-d-1: hsla(47, 82%, 43%, 1);
+	--tertiary-d-2: hsla(46, 72%, 33%, 1);
+	--tertiary-d-3: hsla(45, 62%, 23%, 1);
+	--tertiary-d-4: hsla(43, 49%, 13%, 1);
+	--tertiary-l-1: hsla(46, 100%, 66%, 1);
+	--tertiary-l-2: hsla(45, 100%, 75%, 1);
+	--tertiary-l-3: hsla(45, 100%, 84%, 1);
+	--tertiary-l-4: hsla(45, 100%, 92%, 1);
+	--tertiary-5: hsla(48, 100%, 50%, 0.05);
+	--tertiary-10: hsla(48, 100%, 50%, 0.1);
+	--tertiary-20: hsla(48, 100%, 50%, 0.2);
+	--tertiary-30: hsla(48, 100%, 50%, 0.3);
+	--tertiary-40: hsla(48, 100%, 50%, 0.4);
+	--tertiary-50: hsla(48, 100%, 50%, 0.5);
+	--tertiary-60: hsla(48, 100%, 50%, 0.6);
+	--tertiary-70: hsla(48, 100%, 50%, 0.7);
+	--tertiary-80: hsla(48, 100%, 50%, 0.8);
+	--tertiary-90: hsla(48, 100%, 50%, 0.9);
+	/* Background */
+	--bg-body: hsla(0, 0%, 100%, 1);
+	--bg-surface: hsla(205, 68%, 95%, 1);
+	/* Text */
+	--text-body: hsla(205, 41%, 13%, 1);
+	--text-title: hsla(209, 100%, 16%, 1);
+	/* Base */
+	--border-primary: hsla(209, 100%, 16%, 0.14);
+	--shadow-primary: hsla(210, 100%, 10%, 0.18);
+	/* Neutral */
+	--light: hsla(0, 0%, 100%, 1);
+	--light-5: hsla(0, 0%, 100%, 0.05);
+	--light-10: hsla(0, 0%, 100%, 0.1);
+	--light-20: hsla(0, 0%, 100%, 0.2);
+	--light-30: hsla(0, 0%, 100%, 0.3);
+	--light-40: hsla(0, 0%, 100%, 0.4);
+	--light-50: hsla(0, 0%, 100%, 0.5);
+	--light-60: hsla(0, 0%, 100%, 0.6);
+	--light-70: hsla(0, 0%, 100%, 0.7);
+	--light-80: hsla(0, 0%, 100%, 0.8);
+	--light-90: hsla(0, 0%, 100%, 0.9);
+	--dark: hsla(203, 68%, 12%, 1);
+	--dark-5: hsla(203, 68%, 12%, 0.05);
+	--dark-10: hsla(203, 68%, 12%, 0.1);
+	--dark-20: hsla(203, 68%, 12%, 0.2);
+	--dark-30: hsla(203, 68%, 12%, 0.3);
+	--dark-40: hsla(203, 68%, 12%, 0.4);
+	--dark-50: hsla(203, 68%, 12%, 0.5);
+	--dark-60: hsla(203, 68%, 12%, 0.6);
+	--dark-70: hsla(203, 68%, 12%, 0.7);
+	--dark-80: hsla(203, 68%, 12%, 0.8);
+	--dark-90: hsla(203, 68%, 12%, 0.9);
+	/* Status */
+	--success: hsla(142, 64%, 32%, 1);
+	--error: hsla(351, 83%, 38%, 1);
+
+	/* Fluid typography */
+	--text-xs: clamp(0.72rem, calc(-0.1vw + 0.81rem), 0.79rem);
+	--text-s: clamp(0.89rem, calc(0.02vw + 0.89rem), 0.9rem);
+	--text-m: clamp(1rem, calc(0.19vw + 0.96rem), 1.13rem);
+	--text-l: clamp(1.13rem, calc(0.42vw + 1.04rem), 1.41rem);
+	--text-xl: clamp(1.27rem, calc(0.73vw + 1.12rem), 1.76rem);
+	--text-2xl: clamp(1.42rem, calc(1.15vw + 1.19rem), 2.2rem);
+	--text-3xl: clamp(1.6rem, calc(1.7vw + 1.26rem), 2.75rem);
+	--text-4xl: clamp(1.8rem, calc(2.42vw + 1.32rem), 3.43rem);
+
+	/* Fluid spacing */
+	--space-4xs: clamp(0.27rem, calc(-0.09vw + 0.35rem), 0.33rem);
+	--space-3xs: clamp(0.38rem, calc(-0.05vw + 0.42rem), 0.41rem);
+	--space-2xs: clamp(0.51rem, calc(0.03vw + 0.51rem), 0.53rem);
+	--space-xs: clamp(0.64rem, calc(0.16vw + 0.61rem), 0.75rem);
+	--space-s: clamp(0.8rem, calc(0.39vw + 0.72rem), 1.06rem);
+	--space-m: clamp(1rem, calc(0.74vw + 0.85rem), 1.5rem);
+	--space-l: clamp(1.25rem, calc(1.29vw + 0.99rem), 2.12rem);
+	--space-xl: clamp(1.56rem, calc(2.13vw + 1.14rem), 3rem);
+	--space-2xl: clamp(1.95rem, calc(3.39vw + 1.28rem), 4.24rem);
+	--space-3xl: clamp(2.44rem, calc(5.27vw + 1.39rem), 6rem);
+	--space-4xl: clamp(3.05rem, calc(8.04vw + 1.44rem), 8.48rem);
+
+	/* Border radius */
+	--radius-xs: 0.25rem;
+	--radius-s: 0.5rem;
+	--radius-m: 0.875rem;
+	--radius-l: 1.25rem;
+	--radius-xl: 2rem;
+	--radius-full: 999rem;
+
+	/* Shadows */
+	--shadow-xs: 0 1px 2px var(--shadow-primary);
+	--shadow-s: 0 1.5px 3px var(--shadow-primary);
+	--shadow-m: 0 2px 6px var(--shadow-primary);
+	--shadow-l: 0 3px 12px var(--shadow-primary);
+	--shadow-xl: 0 6px 48px var(--shadow-primary);
+
+	/* Contextual */
+	--hero-title-size: var(--text-4xl);
+	--post-title-size: var(--text-2xl);
+	--nav-link-size: var(--text-s);
+	--header-space: var(--space-s);
+	--btn-space: var(--space-xs) var(--space-s);
+	--card-space: var(--space-m);
+	--footer-space: var(--space-s) var(--space-m);
+
+	/* Columns */
+	--columns-1: repeat(1, minmax(0, 1fr));
+	--columns-2: repeat(2, minmax(0, 1fr));
+	--columns-3: repeat(3, minmax(0, 1fr));
+	--columns-4: repeat(4, minmax(0, 1fr));
+	--columns-5: repeat(5, minmax(0, 1fr));
+	--columns-6: repeat(6, minmax(0, 1fr));
+	--columns-7: repeat(7, minmax(0, 1fr));
+	--columns-8: repeat(8, minmax(0, 1fr));
+
+	/* Screen widths (fluid range) */
+	--min-screen-width: 320px;
+	--max-screen-width: 1400px;
+}

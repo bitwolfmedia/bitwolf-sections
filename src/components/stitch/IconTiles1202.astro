@@ -1,0 +1,90 @@
+---
+// Code Stitch #1202 "Bento Outlined Icon Tiles", converted to the starter's conventions:
+// content comes in as props, colours/sizes come from Core Framework + site tokens, icons are
+// inline SVGs (components/Icon.astro), and the styles are scoped to this component.
+//
+// Layout: 1 column on phones, 2 on tablets, 4 on desktop. With 2, 6 or 10 items the first and
+// last tiles span two columns, which gives the bento look. Other counts fall back to a plain grid.
+import Icon, { type IconName } from '@components/Icon.astro';
+
+interface Tile { icon: IconName; title: string; text: string; href?: string }
+interface Props {
+  eyebrow?: string;
+  title: string;
+  button?: { label: string; href: string };
+  items: Tile[];
+  /** 'inverse' (dark, like the original stitch) or 'light' */
+  tone?: 'inverse' | 'light';
+  id?: string;
+}
+const { eyebrow, title, button, items, tone = 'inverse', id } = Astro.props;
+const bento = (items.length + 2) % 4 === 0;
+---
+<section class:list={['section', 'tiles', `tiles--${tone}`, tone === 'inverse' && 'section--inverse', { bento }]} id={id}>
+  <div class="wrap">
+    <div class="head">
+      <div>
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h2 set:html={title} />
+      </div>
+      {button && <a class="btn" href={button.href}>{button.label}</a>}
+    </div>
+    <ul class="grid-tiles">
+      {items.map((t) => (
+        <li class="tile reveal">
+          <Icon name={t.icon} size={32} class="icon" />
+          <h3>{t.href ? <a href={t.href}>{t.title}</a> : t.title}</h3>
+          <p>{t.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .tiles {
+    --tile-border: var(--border-primary);
+    --tile-accent: var(--primary);
+    --tile-text: var(--text-muted);
+    --tile-title: var(--text-title);
+  }
+  .tiles--inverse {
+    --tile-border: var(--light-10);
+    --tile-accent: var(--tertiary);
+    --tile-text: var(--inverse-muted);
+    --tile-title: var(--inverse-text);
+  }
+  .tiles--inverse .eyebrow { color: var(--tile-accent); }
+
+  .head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-m); margin-bottom: var(--space-xl); }
+  .head h2 { margin: 0; max-width: 24ch; }
+  @media (min-width: 48rem) {
+    .head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  }
+
+  .grid-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-s); }
+  @media (min-width: 48rem) { .grid-tiles { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 64rem) {
+    .grid-tiles { grid-template-columns: repeat(4, 1fr); }
+    .bento .tile:first-child, .bento .tile:last-child { grid-column: span 2; }
+  }
+
+  .tile {
+    position: relative; display: flex; flex-direction: column;
+    padding: var(--space-l); border: var(--border-width) solid var(--tile-border); border-radius: var(--radius-card);
+    transition: border-color 0.3s;
+  }
+  .tile :global(.icon) { color: var(--tile-accent); margin-bottom: var(--space-m); transition: transform 0.5s; }
+  .tile h3 { font-size: var(--text-l); margin: 0 0 var(--space-xs); color: var(--tile-title); transition: color 0.3s; }
+  .tile h3 a { color: inherit; text-decoration: none; }
+  /* the whole tile is clickable when it has a link */
+  .tile h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .tile p { margin: 0; font-size: var(--text-s); color: var(--tile-text); transition: color 0.3s; }
+
+  .tile:hover, .tile:focus-within { border-color: var(--tile-accent); }
+  .tile:hover h3, .tile:focus-within h3 { color: var(--tile-accent); }
+  .tile:hover p { color: var(--tile-title); }
+  @media (prefers-reduced-motion: no-preference) {
+    .tile:hover :global(.icon) { transform: rotateY(360deg) translateY(-0.25rem); }
+  }
+</style>
