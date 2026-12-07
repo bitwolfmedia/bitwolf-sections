@@ -24,7 +24,10 @@ convert one, produce `src/components/stitch/<Name><number>.astro` and follow the
 4. **rem fix.** Stitch CSS assumes `html { font-size: 62.5% }`. We don't, so multiply their rem
    values by 0.625, or better, switch them to the nearest `--text-*` / `--space-*`.
 5. **Scoped styles.** Plain `<style>` (scoped), not `is:global`. Drop the `#cs-…` ids and
-   rename `cs-` classes to short readable ones. Use the site's `.section`, `.wrap`,
+   rename `cs-` classes to BEM named after the section (`.faq`, `.faq__item`, `.faq--inverse`),
+   with a plain-English comment before each group of rules. (`IconTiles1202` predates this
+   rule and still uses short class names.) The full section standard is David's `build-section`
+   skill. Use the site's `.section`, `.wrap`,
    `.eyebrow`, `.btn` and `.btn--*` classes from `src/styles/global.css` instead of the
    stitch's own wrappers and buttons, so buttons match site-wide.
 6. **Dark sections** get `section--inverse` (and usually a `tone` prop: `'inverse' | 'light'`).
