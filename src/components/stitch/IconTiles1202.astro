@@ -6,28 +6,29 @@
 // Layout: 1 column on phones, 2 on tablets, 4 on desktop. With 2, 6 or 10 items the first and
 // last tiles span two columns, which gives the bento look. Other counts fall back to a plain grid.
 import Icon, { type IconName } from '@components/Icon.astro';
+import { btnClass, toneClass, type ButtonStyle, type Tone } from '@lib/theme';
 
 interface Tile { icon: IconName; title: string; text: string; href?: string }
 interface Props {
   eyebrow?: string;
   title: string;
-  button?: { label: string; href: string };
+  button?: { label: string; href: string; style?: ButtonStyle };
   items: Tile[];
-  /** 'inverse' (dark, like the original stitch) or 'light' */
-  tone?: 'inverse' | 'light';
+  /** Section background. Dark by default, like the original stitch. */
+  tone?: Tone;
   id?: string;
 }
-const { eyebrow, title, button, items, tone = 'inverse', id } = Astro.props;
+const { eyebrow, title, button, items, tone = 'dark', id } = Astro.props;
 const bento = (items.length + 2) % 4 === 0;
 ---
-<section class:list={['section', 'tiles', `tiles--${tone}`, tone === 'inverse' && 'section--inverse', { bento }]} id={id}>
+<section class:list={['section', 'tiles', toneClass(tone), { bento }]} id={id}>
   <div class="wrap">
     <div class="head">
       <div>
         {eyebrow && <p class="eyebrow">{eyebrow}</p>}
         <h2 set:html={title} />
       </div>
-      {button && <a class="btn" href={button.href}>{button.label}</a>}
+      {button && <a class={btnClass(button.style)} href={button.href}>{button.label}</a>}
     </div>
     <ul class="grid-tiles">
       {items.map((t) => (
@@ -42,19 +43,13 @@ const bento = (items.length + 2) % 4 === 0;
 </section>
 
 <style>
+  /* Tile colours come from the section tone (theme.css), so every tone works with no extra CSS. */
   .tiles {
     --tile-border: var(--border-primary);
-    --tile-accent: var(--primary);
+    --tile-accent: var(--accent);
     --tile-text: var(--text-muted);
     --tile-title: var(--text-title);
   }
-  .tiles--inverse {
-    --tile-border: var(--light-10);
-    --tile-accent: var(--tertiary);
-    --tile-text: var(--inverse-muted);
-    --tile-title: var(--inverse-text);
-  }
-  .tiles--inverse .eyebrow { color: var(--tile-accent); }
 
   .head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-m); margin-bottom: var(--space-xl); }
   .head h2 { margin: 0; max-width: 24ch; }

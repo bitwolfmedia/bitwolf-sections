@@ -32,12 +32,13 @@ export const sections: SectionEntry[] = [
     component: IconTiles1202,
     stitch: 1202,
     title: 'Bento outlined icon tiles',
-    notes: 'Services or features. Bento layout with 2, 6 or 10 items; plain grid otherwise. Dark or light tone.',
+    notes: 'Services or features. Bento layout with 2, 6 or 10 items; plain grid otherwise. Takes any tone; dark by default, like the original stitch.',
     tags: ['services', 'features', 'icons'],
-    needs: ['src/components/Icon.astro'],
+    needs: ['src/components/Icon.astro', 'src/lib/theme.ts'],
     examples: [
       { label: 'Dark', props: { eyebrow: 'Our services', title: 'Everything you need, in one place', button: { label: 'View all', href: '#' }, items: tiles } },
       { label: 'Light', props: { eyebrow: 'Our services', title: 'Everything you need, in one place', tone: 'light', items: tiles } },
+      { label: 'Brand', props: { eyebrow: 'Our services', title: 'Everything you need, in one place', tone: 'primary', button: { label: 'View all', href: '#', style: 'light-outline' }, items: tiles } },
     ],
   },
 ];

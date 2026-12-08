@@ -12,13 +12,13 @@ npm run dev        # gallery at http://localhost:4322
 ## The gallery
 
 - **Theme**: switches every section to a saved client theme (`public/themes/<id>/`).
-- **Drop a file**: drag a `core.css` or `tokens.css` onto the page to see the sections in
+- **Drop a file**: drag a `core.css` or `theme.css` onto the page to see the sections in
   that branding right away. A dropped file layers over the current theme and is remembered
   until you pick a theme again.
 - **Headings / Body**: type any Google Fonts family (or pick from the list). It loads live.
   **Save pair** keeps the combination in the *Saved pairs* list (stored in this browser).
 - **Use these**: prints the `npm run font -- "…"` commands and the `--font-heading` /
-  `--font-body` lines to paste into the client site's `tokens.css`.
+  `--font-body` lines to paste into the client site's `theme.css`.
 - Click a section's `npm run copy …` line to copy the command.
 
 ## Copy a section into a client site
@@ -50,7 +50,7 @@ Paste the raw export into `inbox/` and ask Claude to convert it. The rules it fo
 
 ## Add a client theme
 
-Make `public/themes/<client>/` with the site's `core.css` and `tokens.css`, plus:
+Make `public/themes/<client>/` with the site's `core.css` and `theme.css`, plus:
 
 ```json
 { "label": "Acme Plumbing", "heading": "Outfit", "body": "Lato" }

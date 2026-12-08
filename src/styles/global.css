@@ -1,7 +1,9 @@
 /* ==================================================================
-   Base styles. These only use tokens from tokens.css, so restyling a
-   site means editing tokens, not this file. Add site-specific CSS at
-   the bottom or in component <style> blocks.
+   Base styles: reset, type, layout and shared components. Colours,
+   fonts, tones and button colours all come from theme.css (which
+   pulls in core.css), so restyling a site means editing theme.css,
+   not this file. Add site-specific CSS at the bottom or in component
+   <style> blocks.
    ================================================================== */
 
 /* ---------- reset ---------- */
@@ -47,6 +49,8 @@ a:hover { color: var(--link-hover); }
 strong { font-weight: 700; }
 
 .lede { font-size: var(--text-l); color: var(--text-muted); line-height: 1.5; }
+/* Softer body text (captions, notes, secondary lines). Every tone resets --text-muted, so it stays readable. */
+.text-muted { color: var(--text-muted); }
 .eyebrow {
   font-family: var(--font-heading); font-weight: 600; font-size: var(--text-s);
   text-transform: var(--eyebrow-transform); letter-spacing: var(--eyebrow-tracking);
@@ -67,35 +71,33 @@ strong { font-weight: 700; }
 .wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
 .wrap--narrow { width: min(100% - 2 * var(--gutter), var(--wrap-narrow)); margin-inline: auto; }
 .section { padding-block: var(--section-space); }
-.section--surface { background: var(--bg-surface); }
-.section--inverse { background: var(--inverse-bg); color: var(--inverse-muted); }
-.section--inverse :is(h1, h2, h3, h4) { color: var(--inverse-text); }
-.section--inverse a:not(.btn) { color: var(--inverse-text); }
-.section--inverse .lede { color: var(--inverse-muted); }
 .grid { display: grid; gap: var(--space-l); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--grid-min, 18rem)), 1fr)); }
 .stack > * + * { margin-top: var(--stack-gap, var(--space-s)); }
 
 /* ---------- buttons ---------- */
+/* Shape and motion live here. Colours come from theme.css: a plain .btn uses the
+   section tone's default, .btn--<colour> picks one, .btn--outline makes it see-through. */
+:where(.btn) { --btn-bg: var(--btn-default-bg); --btn-fg: var(--btn-default-fg); }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
   font-family: var(--btn-font); font-weight: var(--btn-weight); font-size: var(--btn-size);
   text-transform: var(--btn-transform); letter-spacing: var(--btn-tracking); line-height: 1.1;
   padding: var(--btn-space);
-  border: var(--btn-border) solid var(--btn-primary-bg); border-radius: var(--btn-radius);
-  background: var(--btn-primary-bg); color: var(--btn-primary-fg);
+  border: var(--btn-border) solid var(--btn-bg); border-radius: var(--btn-radius);
+  background: var(--btn-bg); color: var(--btn-fg);
   box-shadow: var(--btn-shadow); text-decoration: none; cursor: pointer;
   transition: background-color var(--duration), border-color var(--duration), color var(--duration),
     box-shadow var(--duration), transform var(--duration) var(--ease);
 }
+/* Hover: the fill blends 15% toward its text colour, so every colour gets a hover shade for free. */
 .btn:hover {
-  background: var(--btn-primary-hover-bg); border-color: var(--btn-primary-hover-bg); color: var(--btn-primary-fg);
+  --btn-hover-bg: color-mix(in srgb, var(--btn-bg) 85%, var(--btn-fg));
+  background: var(--btn-hover-bg); border-color: var(--btn-hover-bg); color: var(--btn-fg);
   box-shadow: var(--btn-hover-shadow); transform: translateY(var(--btn-hover-lift));
 }
-.btn--secondary { background: var(--btn-secondary-bg); color: var(--btn-secondary-fg); border-color: var(--btn-secondary-border); }
-.btn--secondary:hover { background: var(--btn-secondary-fg); border-color: var(--btn-secondary-fg); color: var(--bg-body); }
-.section--inverse { --btn-primary-bg: var(--btn-inverse-bg); --btn-primary-fg: var(--btn-inverse-fg); --btn-primary-hover-bg: var(--btn-inverse-hover-bg); }
-.section--inverse .btn--secondary { --btn-secondary-fg: var(--inverse-text); }
-.section--inverse .btn--secondary:hover { color: var(--inverse-bg); }
+/* Outline: transparent fill, border and text in the button's colour; fills in on hover. */
+.btn--outline { background: transparent; color: var(--btn-bg); }
+.btn--outline:hover { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-fg); }
 .btn--text { background: none; border-color: transparent; color: var(--link-color); padding-inline: 0; }
 .btn--text:hover { background: none; border-color: transparent; color: var(--link-hover); box-shadow: none; }
 .btn[disabled] { opacity: 0.6; cursor: progress; transform: none; }
@@ -104,10 +106,9 @@ strong { font-weight: 700; }
 
 /* ---------- cards ---------- */
 .card {
-  background: var(--bg-body); border: var(--card-border); border-radius: var(--radius-card);
+  background: var(--card-bg); border: var(--border-width) solid var(--border-primary); border-radius: var(--radius-card);
   box-shadow: var(--card-shadow); padding: var(--card-space);
 }
-.section--surface .card { background: var(--bg-body); }
 
 /* ---------- forms ---------- */
 .field { display: grid; gap: var(--space-3xs); font-weight: 600; font-size: 0.92rem; color: var(--text-title); }
