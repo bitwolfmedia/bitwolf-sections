@@ -1,0 +1,153 @@
+/* ==================================================================
+   SITE THEME: Bitwolf Media example (pairs with examples/bitwolf/core.css)
+   ------------------------------------------------------------------
+   Two files make up the look of a site:
+
+   1. core.css   Core Framework export (Variables only, root font size
+                 100%). Colours with shades (-d-N), tints (-l-N) and
+                 transparencies (-N), the fluid text-* and space-*
+                 scales, radius-*, shadow-*. Paste the client's export
+                 over it and never hand-edit it: the next export wins.
+
+   2. this file  Every other look decision, in one place: fonts, type
+                 style, button personality, which colour does which job,
+                 section tones and button colours. Everything points at
+                 core.css names.
+
+   global.css (layout, reset, shared components) and component styles
+   only read variables from these two files. They make no colour
+   choices of their own.
+
+   After changing colours here, run the contrast check (skill:
+   contrast-check) so every tone and button still passes WCAG AA.
+   ================================================================== */
+@import './core.css';
+
+:root {
+  /* ---------- colour roles that Core Framework doesn't name ---------- */
+  --white: #fff;
+  --black: #000;
+  --text-muted: color-mix(in srgb, var(--text-body) 78%, var(--bg-body));
+  --link-color: var(--primary);
+  --link-hover: var(--primary-d-1);
+  --focus-color: var(--primary);
+  --accent: var(--primary);                /* icons and highlights inside sections */
+  --eyebrow-color: var(--primary);        /* small labels above headings */
+  --card-bg: var(--bg-body);
+  --success-bg: color-mix(in srgb, var(--success) 10%, var(--bg-body));
+  --error-bg: color-mix(in srgb, var(--error) 10%, var(--bg-body));
+
+  /* Text that sits on each brand colour (button labels, tone text).
+     Pick --light or --dark, whichever passes the contrast check. */
+  --on-primary: var(--light);
+  --on-secondary: var(--primary-d-3);   /* sky blue is light */
+  --on-tertiary: var(--primary-d-3);    /* gold */
+
+  /* ---------- fonts ---------- */
+  /* --font-sans comes from the Fonts API (astro.config.mjs). Core Framework doesn't output font families. */
+  --font-heading: var(--font-outfit), system-ui, sans-serif;
+  --font-body: var(--font-lato), system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* ---------- type style ---------- */
+  --heading-weight: 750;
+  --heading-leading: 1.15;
+  --heading-tracking: -0.02em;
+  --heading-transform: none;      /* uppercase for a condensed display face */
+  --body-weight: 400;
+  --body-leading: 1.65;
+  --eyebrow-transform: uppercase;
+  --eyebrow-tracking: 0.12em;
+
+  /* ---------- layout ---------- */
+  --section-space: var(--space-3xl);   /* top/bottom padding of a section */
+  --gutter: var(--space-m);            /* page side padding */
+  --wrap: 1200px;                      /* content max width */
+  --wrap-narrow: 760px;
+  --header-h: 72px;
+
+  /* ---------- shape ---------- */
+  --border-width: 1px;
+  --radius-card: var(--radius-m);
+  --radius-input: var(--radius-xs);
+  --radius-media: var(--radius-m);
+  --card-shadow: var(--shadow-m);
+
+  /* ---------- buttons: personality ---------- */
+  /* Padding comes from Core Framework's --btn-space. */
+  --btn-font: var(--font-heading);
+  --btn-weight: 600;
+  --btn-size: var(--text-m);
+  --btn-transform: none;          /* uppercase for a sportier look */
+  --btn-tracking: 0;
+  --btn-radius: var(--radius-full);
+  --btn-border: 2px;
+  --btn-shadow: none;
+  --btn-hover-shadow: 0 10px 24px -10px var(--tertiary-70);
+  --btn-hover-lift: -2px;
+  /* A plain .btn (no colour class) on a light or tinted section. Coloured tones set their own below. */
+  --btn-default-bg: var(--tertiary);      /* gold */
+  --btn-default-fg: var(--primary-d-3);
+
+  /* ---------- motion ---------- */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration: 0.2s;
+}
+
+/* ------------------------------------------------------------------
+   SECTION TONES
+   Every section takes a `tone` prop and gets class="tone-<name>".
+   Light and tinted only change the background. The coloured tones set
+   a background and an ink colour (plus an optional accent and button colour) and the shared block
+   after them works out text, headings, links, borders, cards and the
+   default button from those, so no section needs dark-mode CSS of its own.
+   The list of names lives in src/lib/theme.ts (TONES): keep them in step.
+   ------------------------------------------------------------------ */
+.tone-light { background: var(--bg-body); }
+.tone-tinted { background: var(--bg-surface); }
+
+.tone-dark      { --tone-bg: var(--dark);      --tone-ink: var(--light);        --tone-accent: var(--tertiary); --tone-btn: var(--tertiary); --tone-btn-fg: var(--primary-d-3); }
+.tone-primary   { --tone-bg: var(--primary);   --tone-ink: var(--on-primary); --tone-accent: var(--tertiary); --tone-btn: var(--tertiary); --tone-btn-fg: var(--primary-d-3); }
+/* Primary shades, palest to darkest. Pale ones take dark ink and keep a brand-coloured
+   button; dark ones take light ink. Swap the ink if the contrast check says so. */
+.tone-primary-l-4 { --tone-bg: var(--primary-l-4); --tone-ink: var(--dark);  --tone-accent: var(--primary-d-2); --tone-btn: var(--primary-d-2); --tone-btn-fg: var(--light); }
+.tone-primary-l-3 { --tone-bg: var(--primary-l-3); --tone-ink: var(--dark);  --tone-btn: var(--primary-d-3); --tone-btn-fg: var(--light); }
+.tone-primary-d-2 { --tone-bg: var(--primary-d-2); --tone-ink: var(--light); }
+.tone-primary-d-4 { --tone-bg: var(--primary-d-4); --tone-ink: var(--light); }
+.tone-secondary { --tone-bg: var(--secondary); --tone-ink: var(--on-secondary); }
+.tone-tertiary  { --tone-bg: var(--tertiary);  --tone-ink: var(--on-tertiary); }
+
+/* Shared by every coloured tone: derive the rest from bg + ink. */
+:is(.tone-dark, .tone-primary, .tone-primary-l-4, .tone-primary-l-3, .tone-primary-d-2, .tone-primary-d-4,
+    .tone-secondary, .tone-tertiary) {
+  background: var(--tone-bg);
+  color: var(--text-body);
+  --text-title: var(--tone-ink);
+  --text-body: color-mix(in srgb, var(--tone-ink) 90%, var(--tone-bg));
+  --text-muted: color-mix(in srgb, var(--tone-ink) 85%, var(--tone-bg));
+  --link-color: var(--tone-ink);
+  --link-hover: var(--tone-ink);
+  --focus-color: var(--tone-ink);
+  --accent: var(--tone-accent, var(--tone-ink));
+  --eyebrow-color: var(--tone-accent, var(--tone-ink));
+  --border-primary: color-mix(in srgb, var(--tone-ink) 20%, transparent);
+  --card-bg: transparent;                 /* cards keep the tone's background and show their border */
+  --btn-default-bg: var(--tone-btn, var(--tone-ink));
+  --btn-default-fg: var(--tone-btn-fg, var(--tone-bg));
+}
+
+/* ------------------------------------------------------------------
+   BUTTON COLOURS
+   Add one to .btn: class="btn btn--secondary". Add .btn--outline for
+   the see-through version (transparent fill, coloured border and text):
+   class="btn btn--secondary btn--outline". Each colour only names its
+   fill and its text; the hover shade and the outline are worked out in
+   global.css. The list lives in src/lib/theme.ts (BUTTON_COLOURS).
+   ------------------------------------------------------------------ */
+.btn--primary   { --btn-bg: var(--primary);   --btn-fg: var(--on-primary); }
+.btn--secondary { --btn-bg: var(--secondary); --btn-fg: var(--on-secondary); }
+.btn--tertiary  { --btn-bg: var(--tertiary);  --btn-fg: var(--on-tertiary); }
+.btn--dark      { --btn-bg: var(--dark);      --btn-fg: var(--light); }
+.btn--light     { --btn-bg: var(--light);     --btn-fg: var(--dark); }
+.btn--white     { --btn-bg: var(--white);     --btn-fg: var(--black); }
+.btn--black     { --btn-bg: var(--black);     --btn-fg: var(--white); }

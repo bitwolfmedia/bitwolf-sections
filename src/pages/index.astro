@@ -1,11 +1,11 @@
 ---
 // The gallery. Every section in src/sections.ts, rendered with its example props, under
-// whichever theme (core.css + tokens.css) and fonts are picked in the toolbar.
+// whichever theme (core.css + theme.css) and fonts are picked in the toolbar.
 // Nothing here ships to a client site; only the components and their `needs` get copied.
 import '../styles/global.css';
 import { sections } from '../sections';
 
-// Themes are folders in public/themes, each with core.css, tokens.css and theme.json.
+// Themes are folders in public/themes, each with core.css, theme.css and theme.json.
 const themeFiles = import.meta.glob<{ default: { label: string; heading: string; body: string } }>(
   '../../public/themes/*/theme.json',
   { eager: true },
@@ -30,8 +30,8 @@ const fontList = [
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Bitwolf sections</title>
-    <!-- The theme. tokens.css @imports core.css from the same folder. -->
-    <link id="theme-css" rel="stylesheet" href={`/themes/${themes[0].id}/tokens.css`} />
+    <!-- The theme. theme.css @imports core.css from the same folder. -->
+    <link id="theme-css" rel="stylesheet" href={`/themes/${themes[0].id}/theme.css`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <script is:inline define:vars={{ themes }}>
@@ -40,7 +40,7 @@ const fontList = [
       try {
         const saved = localStorage.getItem('gx-theme');
         if (saved && themes.some((t) => t.id === saved)) {
-          document.getElementById('theme-css').href = `/themes/${saved}/tokens.css`;
+          document.getElementById('theme-css').href = `/themes/${saved}/theme.css`;
         }
       } catch {}
     </script>
@@ -79,7 +79,7 @@ const fontList = [
           <button type="button" id="gx-reset">Reset</button>
         </div>
       </div>
-      <p class="gx-hint" id="gx-status">Drop a <code>core.css</code> or <code>tokens.css</code> anywhere on the page to restyle it.</p>
+      <p class="gx-hint" id="gx-status">Drop a <code>core.css</code> or <code>theme.css</code> anywhere on the page to restyle it.</p>
       <div class="gx-output" id="gx-output" hidden>
         <pre id="gx-output-text"></pre>
         <button type="button" id="gx-copy">Copy</button>
@@ -110,7 +110,7 @@ const fontList = [
       ))}
     </main>
 
-    <div class="gx-drop" id="gx-drop" hidden><p>Drop core.css or tokens.css</p></div>
+    <div class="gx-drop" id="gx-drop" hidden><p>Drop core.css or theme.css</p></div>
 
     <script>
       type Theme = { id: string; label: string; heading: string; body: string };
@@ -176,7 +176,7 @@ const fontList = [
       function setTheme(id: string, withFonts: boolean) {
         const t = themes.find((x) => x.id === id) ?? themes[0];
         themeLink.disabled = false;
-        themeLink.href = `/themes/${t.id}/tokens.css`;
+        themeLink.href = `/themes/${t.id}/theme.css`;
         dropped.textContent = '';
         themeSel.value = t.id;
         store.set('gx-theme', t.id);
@@ -186,9 +186,9 @@ const fontList = [
       themeSel.addEventListener('change', () => setTheme(themeSel.value, true));
 
       // ---------- drag and drop ----------
-      // A dropped tokens.css layers over the current theme (it usually @imports core.css, which
+      // A dropped theme.css layers over the current theme (it usually @imports core.css, which
       // we can't follow, so the current theme's core.css stays underneath). A dropped core.css
-      // replaces the colours and scales and keeps the current tokens.css on top.
+      // replaces the colours and scales and keeps the current theme.css on top.
       const drop = $('gx-drop');
       let depth = 0;
       addEventListener('dragenter', (e) => { if (e.dataTransfer?.types.includes('Files')) { depth++; drop.hidden = false; } });
@@ -253,7 +253,7 @@ const fontList = [
           '# in the client site',
           ...cmds,
           '',
-          '/* src/styles/tokens.css */',
+          '/* src/styles/theme.css */',
           `--font-heading: var(${varName(h)}), ${isSerif(h) ? 'Georgia, serif' : 'system-ui, sans-serif'};`,
           `--font-body: var(${varName(b)}), ${isSerif(b) ? 'Georgia, serif' : 'system-ui, sans-serif'};`,
         ].join('\n');

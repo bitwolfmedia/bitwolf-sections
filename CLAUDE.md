@@ -17,7 +17,7 @@ convert one, produce `src/components/stitch/<Name><number>.astro` and follow the
 2. **Core Framework + token variables only.** Replace hard-coded colours, sizes, radii and
    shadows with Core Framework names (`--primary`, `--primary-d-2`, `--primary-20`,
    `--text-m`, `--space-l`, `--radius-s`, `--shadow-m`, `--bg-surface`, `--text-title`…) or
-   the role tokens in `public/themes/*/tokens.css` (`--text-muted`, `--inverse-bg`,
+   the role tokens in `public/themes/*/theme.css` (`--text-muted`, `--accent`,
    `--radius-card`, `--card-shadow`, `--section-space`, `--wrap`…). If a value can't map,
    make a local custom property at the top of the component's styles.
 3. **Fonts.** Any `font-family` becomes `var(--font-heading)` or `var(--font-body)`.
@@ -26,10 +26,14 @@ convert one, produce `src/components/stitch/<Name><number>.astro` and follow the
 5. **Scoped styles.** Plain `<style>` (scoped), not `is:global`. Drop the `#cs-…` ids and
    rename `cs-` classes to short readable ones (no BEM needed; scoping prevents clashes), with
    a plain-English comment before each group of rules. Every section takes a `tone` prop
-   (light/tinted/dark). The full section standard is David's `build-section` skill. Use the site's `.section`, `.wrap`,
+   (type `Tone` from `src/lib/theme.ts`, applied with `toneClass(tone)`). The full section standard is David's `build-section` skill. Use the site's `.section`, `.wrap`,
    `.eyebrow`, `.btn` and `.btn--*` classes from `src/styles/global.css` instead of the
    stitch's own wrappers and buttons, so buttons match site-wide.
-6. **Dark sections** get `section--inverse` (and usually a `tone` prop: `'inverse' | 'light'`).
+6. **Tones, not dark-mode CSS.** The stitch's dark version becomes `tone="dark"`. Tones live
+   in the theme's `theme.css` and reset text, muted text, links, borders, cards and the default
+   button, so read `--text-title`, `--text-body`, `--text-muted`, `--accent`, `--border-primary`
+   and `--card-bg` instead of fixed colours, and write no per-tone rules in the component.
+   Buttons take an optional `style` (`ButtonStyle`) rendered with `btnClass(style)`.
 7. **Images** use Astro's `<Image>` with `img()` / `responsive()` from `@lib/images`; the
    gallery example uses `placeholder` from `src/assets/img`. Never leave anything on Code
    Stitch's CDN (`csimg.nyc3.cdn.digitaloceanspaces.com`).
@@ -51,15 +55,15 @@ convert one, produce `src/components/stitch/<Name><number>.astro` and follow the
 ## Themes
 
 `public/themes/<id>/` holds `core.css` (Core Framework export, Variables only, root font
-size 100%), `tokens.css` (same format as the starter's `src/styles/tokens.css`, starts with
-`@import './core.css';`) and `theme.json` (`{ "label", "heading", "body" }` with Google font
+size 100%), `theme.css` (same format as the starter's `src/styles/theme.css`: fonts, roles,
+section tones and button colours; starts with `@import './core.css';`) and `theme.json` (`{ "label", "heading", "body" }` with Google font
 family names). Adding a client theme = copying those two CSS files from the client site and
 writing the json.
 
 ## Keep in sync with the starter
 
-`src/styles/global.css`, `src/components/Icon.astro` and `src/lib/images.ts` are copies of the
-starter's files. If one changes in either repo, update the other.
+`src/styles/global.css` (minus its `@import`), `src/components/Icon.astro`, `src/lib/images.ts`
+and `src/lib/theme.ts` are copies of the starter's files. If one changes in either repo, update the other.
 
 ## Git
 
